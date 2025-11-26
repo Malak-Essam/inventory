@@ -57,4 +57,15 @@ public class ProductService {
 		product.setQuantity(quantity);
 		return productRepository.save(product);
 	}
+	
+	public Page<Product> searchProducts(String keyword, Integer page, Integer size){
+		Pageable pageable;
+	    if (page == null || size == null) {
+	        // Return all in one page
+	        pageable = Pageable.unpaged();
+	    } else {
+	        pageable = PageRequest.of(page, size);
+	    }
+		return productRepository.findByNameContainingIgnoreCase(keyword, pageable);
+	}
 }

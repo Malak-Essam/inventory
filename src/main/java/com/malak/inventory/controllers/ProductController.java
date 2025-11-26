@@ -63,4 +63,17 @@ public class ProductController {
 		return productService.udpateProductQuantity(id, request.getQuantity());
 	}
 	
+	@GetMapping("/products/search")
+	@Operation(
+			summary = "search for products by keyword",
+			description = "search for products by keyword returned in pages")
+	public Page<Product> search(
+			@RequestParam String keyword,
+			@RequestParam(required = false) Integer page,
+			@RequestParam(required = false) Integer size
+			){
+		return productService.searchProducts(keyword, page, size);
+		
+	}
+	
 }
