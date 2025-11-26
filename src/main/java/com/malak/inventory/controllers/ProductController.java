@@ -1,7 +1,6 @@
 package com.malak.inventory.controllers;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -10,6 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.malak.inventory.domain.Product;
@@ -29,8 +29,10 @@ public class ProductController {
 	private final ProductService productService;
 	
 	@GetMapping
-	public List<Product> getAllProducts() {
-		return productService.getAllProducts();
+	public Page<Product> getProducts(
+			@RequestParam(required = false) Integer page,
+			@RequestParam(required = false) Integer size) {
+		return productService.getProducts(page, size);
 	}
 	
 	@GetMapping("/{id}")

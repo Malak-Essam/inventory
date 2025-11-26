@@ -1,8 +1,8 @@
 package com.malak.inventory.services;
 
-import java.util.List;
-import java.util.Optional;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.malak.inventory.domain.Product;
@@ -16,23 +16,26 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ProductService {
 	private final ProductRepository productRepository;
-	
-	public List<Product> getAllProducts(){
-		return productRepository.findAll();
+
+	public Page<Product> getProducts(Integer page, Integer size) {
+	    Pageable pageable;
+	    if (page == null || size == null) {
+	        // Return all in one page
+	        pageable = Pageable.unpaged();
+	    } else {
+	        pageable = PageRequest.of(page, size);
+	    }
+	    return productRepository.findAll(pageable);
 	}
-	
+
 	public Product getProdcut(long id) {
 		return productRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("no product with this id"));
 	}
-	
+
 	public Product createProduct(ProductDto productDto) {
 		new Product();
-		Product product = Product
-				.builder()
-				.name(productDto.getName())
-				.quantity(productDto.getQuantity())
-				.price(productDto.getPrice())
-				.build();
+		Product product = Product.builder().name(productDto.getName()).quantity(productDto.getQuantity())
+				.price(productDto.getPrice()).build();
 		return productRepository.save(product);
 	}
 
