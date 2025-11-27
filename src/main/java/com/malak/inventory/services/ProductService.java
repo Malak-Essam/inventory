@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import com.malak.inventory.domain.Product;
 import com.malak.inventory.dtos.ProductDto;
+import com.malak.inventory.exception.ResourceNotFoundException;
 import com.malak.inventory.repositories.ProductRepository;
 
 import jakarta.persistence.EntityNotFoundException;
@@ -25,7 +26,7 @@ public class ProductService {
 	}
 
 	public Product getProdcut(long id) {
-		return productRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("no product with this id"));
+		return productRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("no product with this id"));
 	}
 
 	public Product createProduct(ProductDto productDto) {
