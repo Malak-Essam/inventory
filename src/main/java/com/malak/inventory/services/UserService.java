@@ -26,7 +26,7 @@ public class UserService {
 		if(optionalUser.isPresent()) {
 			throw new ResourceNotFoundException("there is a user with this email");
 		}
-		new User();
+		
 		User user = User
 				.builder()
 				.name(createUserDto.getName())
@@ -39,7 +39,7 @@ public class UserService {
 
 	public UserDto getUserById(long userId) {
 		User user = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("no user with this id"));
-		return new UserDto()
+		return UserDto
 				.builder()
 				.id(user.getId())
 				.name(user.getName())
@@ -51,7 +51,7 @@ public class UserService {
 	public List<UserDto> getUsers() {
 		List<User> users = userRepository.findAll();
 		List<UserDto> usersDto = users.stream().map(user -> 
-			new UserDto()
+			UserDto
 			.builder()
 			.id(user.getId())
 			.name(user.getName())
