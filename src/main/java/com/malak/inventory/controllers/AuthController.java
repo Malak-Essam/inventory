@@ -36,7 +36,7 @@ public class AuthController {
     @PostMapping("/register")
     public String register( @RequestBody CreateUserDto createUserDto) {
 	    User createdUser = userService.createUser(createUserDto, Role.USER);
-	
+	    
 	    // Generate JWT for the new user
 	    String token = jwtService.generateToken(createdUser.getEmail(), createdUser.getRole());
 	

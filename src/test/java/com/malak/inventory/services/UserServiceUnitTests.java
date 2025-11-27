@@ -2,6 +2,7 @@ package com.malak.inventory.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -12,9 +13,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.malak.inventory.domain.Role;
 import com.malak.inventory.domain.User;
+import com.malak.inventory.dtos.CreateUserDto;
 import com.malak.inventory.dtos.UserDto;
 import com.malak.inventory.exception.ResourceNotFoundException;
 import com.malak.inventory.repositories.UserRepository;
@@ -30,6 +33,9 @@ public class UserServiceUnitTests {
 	
 	@Mock
 	private UserRepository userRepository;
+	
+	@Mock
+	private PasswordEncoder passwordEncoder;
 	
 	@InjectMocks
 	private UserService userService;
@@ -69,6 +75,45 @@ public class UserServiceUnitTests {
 		assertThatThrownBy(() -> userService.getUserById(unkownId))
 		.isInstanceOf(ResourceNotFoundException.class);
 		
+	}
+	
+	@Test
+	public void createUser_shouldReturnUser() {
+		//given
+		Role role = Role.USER;
+		CreateUserDto userDto = CreateUserDto
+				.builder()
+				.name("test")
+				.email("test@test.com")
+				.password("test")
+				.build();
+		String encodedPassword = "encodedPassword123";
+		
+		User savedUser = User
+				.builder()
+				.id(1L)
+				.name("test")
+				.email("test@test.com")
+				.password(encodedPassword)
+				.role(role)
+				.build();
+		//when
+		when(userRepository.findByEmail("test@test.com")).thenReturn(Optional.empty());
+		when(passwordEncoder.encode("test")).thenReturn(encodedPassword);
+		when(userRepository.save(any(User.class))).thenReturn(savedUser);
+		
+		User created = userService.createUser(userDto, role);
+		
+		//then
+		verify(userRepository).findByEmail("test@test.com");
+		verify(passwordEncoder).encode("test");
+		verify(userRepository).save(any(User.class));
+		
+		assertThat(created.getId()).isEqualTo(1L);
+		assertThat(created.getName()).isEqualTo(userDto.getName());
+		assertThat(created.getEmail()).isEqualTo(userDto.getEmail());
+		assertThat(created.getPassword()).isEqualTo(encodedPassword);
+	    assertThat(created.getRole()).isEqualTo(role);
 	}
 	
 }

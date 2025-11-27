@@ -10,6 +10,7 @@ import com.malak.inventory.domain.Role;
 import com.malak.inventory.domain.User;
 import com.malak.inventory.dtos.CreateUserDto;
 import com.malak.inventory.dtos.UserDto;
+import com.malak.inventory.exception.ResourceAlreadyExistsException;
 import com.malak.inventory.exception.ResourceNotFoundException;
 import com.malak.inventory.repositories.UserRepository;
 
@@ -24,7 +25,7 @@ public class UserService {
 	public User createUser(CreateUserDto createUserDto, Role role) {
 		Optional<User> optionalUser =  userRepository.findByEmail(createUserDto.getEmail());
 		if(optionalUser.isPresent()) {
-			throw new ResourceNotFoundException("there is a user with this email");
+			throw new ResourceAlreadyExistsException("Email is Already taken");
 		}
 		
 		User user = User

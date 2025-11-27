@@ -1,6 +1,7 @@
 package com.malak.inventory.controllers;
 
 import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.malak.inventory.domain.Product;
+import com.malak.inventory.dtos.ApiResponse;
 import com.malak.inventory.dtos.ProductDto;
 import com.malak.inventory.dtos.QuantityUpdateRequest;
 import com.malak.inventory.services.ProductService;
@@ -36,8 +38,10 @@ public class ProductController {
 	}
 	
 	@GetMapping("/{id}")
-	public Product getProduct(@PathVariable long id) {
-		return productService.getProdcut(id);
+	public ResponseEntity<ApiResponse<Product>> getProduct(@PathVariable long id) {
+		Product product = productService.getProdcut(id);
+		ApiResponse<Product> response = ApiResponse.success(product);
+		return ResponseEntity.ok(response);
 	}
 	
 	@PostMapping
