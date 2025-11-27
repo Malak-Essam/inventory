@@ -1,6 +1,7 @@
 package com.malak.inventory.controllers;
 
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -45,8 +46,10 @@ public class ProductController {
 	}
 	
 	@PostMapping
-	public Product createProduct(@RequestBody ProductDto productDto) {
-		return productService.createProduct(productDto);
+	public ResponseEntity<ApiResponse<Product>> createProduct(@RequestBody ProductDto productDto) {
+		Product product = productService.createProduct(productDto);
+		ApiResponse<Product> response = ApiResponse.success(product, "product created successfully");
+		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 				
 	}
 	@PutMapping("/{id}")
