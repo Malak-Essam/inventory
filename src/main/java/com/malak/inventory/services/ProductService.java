@@ -1,5 +1,7 @@
 package com.malak.inventory.services;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -17,15 +19,9 @@ import lombok.RequiredArgsConstructor;
 public class ProductService {
 	private final ProductRepository productRepository;
 
-	public Page<Product> getProducts(Integer page, Integer size) {
-	    Pageable pageable;
-	    if (page == null || size == null) {
-	        // Return all in one page
-	        pageable = Pageable.unpaged();
-	    } else {
-	        pageable = PageRequest.of(page, size);
-	    }
-	    return productRepository.findAll(pageable);
+	public List<Product> getProducts() {
+	    
+	    return productRepository.findAll();
 	}
 
 	public Product getProdcut(long id) {

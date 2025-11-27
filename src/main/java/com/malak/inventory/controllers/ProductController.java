@@ -1,5 +1,7 @@
 package com.malak.inventory.controllers;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -32,10 +34,10 @@ public class ProductController {
 	private final ProductService productService;
 	
 	@GetMapping
-	public Page<Product> getProducts(
-			@RequestParam(required = false) Integer page,
-			@RequestParam(required = false) Integer size) {
-		return productService.getProducts(page, size);
+	public ResponseEntity<ApiResponse<List<Product>>> getProducts() {
+		List<Product> products = productService.getProducts();
+		ApiResponse<List<Product>> response = ApiResponse.success(products);
+		return ResponseEntity.ok(response);
 	}
 	
 	@GetMapping("/{id}")
