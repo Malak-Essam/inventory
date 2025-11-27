@@ -19,7 +19,6 @@ public class ApiResponse<T> {
     private String message;
     private T data;
     private LocalDateTime timestamp;
-    private Map<String, Object> metadata;
 
     // Success response
     public static <T> ApiResponse<T> success(T data, String message) {

@@ -37,12 +37,12 @@ public class ProductService {
 	}
 
 	public void deleteProduct(long id) {
-		Product product = productRepository.findById(id).orElseThrow(() -> new EntityNotFoundException());
+		Product product = productRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("no product with this id"));
 		productRepository.delete(product);
 	}
 
 	public Product updateProduct(long id, ProductDto productDto) {
-		Product product = productRepository.findById(id).orElseThrow(() -> new EntityNotFoundException());
+		Product product = productRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("no product with this id"));
 		product.setName(productDto.getName());
 		product.setPrice(productDto.getPrice());
 		product.setQuantity(productDto.getQuantity());
@@ -50,7 +50,7 @@ public class ProductService {
 	}
 
 	public Product udpateProductQuantity(long id, long quantity) {
-		Product product = productRepository.findById(id).orElseThrow(() -> new EntityNotFoundException());
+		Product product = productRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("no product with this id"));
 		product.setQuantity(quantity);
 		return productRepository.save(product);
 	}

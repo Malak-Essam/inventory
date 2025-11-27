@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.malak.inventory.domain.Product;
+import com.malak.inventory.dtos.ApiPageResponse;
 import com.malak.inventory.dtos.ApiResponse;
 import com.malak.inventory.dtos.ProductDto;
 import com.malak.inventory.dtos.QuantityUpdateRequest;
@@ -61,8 +62,10 @@ public class ProductController {
 		return ResponseEntity.ok(response);
 	}
 	
-	@DeleteMapping void deleteProduct(long id) {
+	@DeleteMapping ResponseEntity<ApiResponse<Object>> deleteProduct(long id) {
 		productService.deleteProduct(id);
+		ApiResponse<Object> response = ApiResponse.success(null, "Product deleted successfully");
+		return ResponseEntity.ok(response);
 	}
 	
 	@PatchMapping("/{id}")
@@ -70,20 +73,24 @@ public class ProductController {
 			summary = "Update product quantity",
 			description = "Update the quantity of a product by its ID"
 			)
-	public Product updateProductQuantity(@PathVariable long id, @RequestBody QuantityUpdateRequest request) {
-		return productService.udpateProductQuantity(id, request.getQuantity());
-	}
+	public ResponseEntity<ApiResponse<Product>> updateProductQuantity(@PathVariable long id, @RequestBody QuantityUpdateRequest request) {
+		Product product = productService.udpateProductQuantity(id, request.getQuantity());
+		ApiResponse<Product> response = ApiResponse.success(product, "product updated successfully");
+		return ResponseEntity.ok(response);
+				}
 	
 	@GetMapping("/products/search")
 	@Operation(
 			summary = "search for products by keyword",
 			description = "search for products by keyword returned in pages")
-	public Page<Product> search(
+	public ResponseEntity<ApiPageResponse<Product>> search(
 			@RequestParam String keyword,
 			@RequestParam(required = false) Integer page,
 			@RequestParam(required = false) Integer size
 			){
-		return productService.searchProducts(keyword, page, size);
+		Page<Product> productPage = productService.searchProducts(keyword, page, size);
+		ApiPageResponse<Product> response = ApiPageResponse.success(productPage, "Products retrieved successfully");
+		return ResponseEntity.ok(response);
 		
 	}
 	
