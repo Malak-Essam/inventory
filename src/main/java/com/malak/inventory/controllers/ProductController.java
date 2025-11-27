@@ -55,8 +55,10 @@ public class ProductController {
 				
 	}
 	@PutMapping("/{id}")
-	public Product updateProduct(@PathVariable long id, @RequestBody ProductDto productDto) {
-		return productService.updateProduct(id, productDto);
+	public ResponseEntity<ApiResponse<Product>> updateProduct(@PathVariable long id, @RequestBody ProductDto productDto) {
+		Product product = productService.updateProduct(id, productDto);
+		ApiResponse<Product> response = ApiResponse.success(product, "product updated successfully");
+		return ResponseEntity.ok(response);
 	}
 	
 	@DeleteMapping void deleteProduct(long id) {

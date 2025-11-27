@@ -4,9 +4,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.context.request.WebRequest;
 
-import com.malak.inventory.dtos.ApiError;
+import com.malak.inventory.dtos.ApiResponse;
 import com.malak.inventory.exception.ResourceAlreadyExistsException;
 import com.malak.inventory.exception.ResourceNotFoundException;
 
@@ -15,31 +14,25 @@ public class GlobalExceptionHandler {
 	
 	// Handle your custom exceptions
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ApiError> handleNotFound(
-            ResourceNotFoundException ex, WebRequest req) {
+    public ResponseEntity<ApiResponse<Object>> handleNotFound(ResourceNotFoundException ex) {
+    	ApiResponse<Object> response = ApiResponse.error(ex.getMessage());
+        
 
-        ApiError err = new ApiError(
-            HttpStatus.NOT_FOUND.value(),
-            "Resource Not Found",
-            ex.getMessage(),
-            req.getDescription(false)
-        );
-
-        return new ResponseEntity<>(err, HttpStatus.NOT_FOUND);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
+    
     @ExceptionHandler(ResourceAlreadyExistsException.class)
-    public ResponseEntity<ApiError> handleAlreadyExists(
-    		ResourceAlreadyExistsException ex, WebRequest req) {
+    public ResponseEntity<ApiResponse<Object>> handleAlreadyExists(ResourceAlreadyExistsException ex) {
 
-        ApiError err = new ApiError(
-            HttpStatus.BAD_REQUEST.value(),
-            "Resource Already Exists",
-            ex.getMessage(),
-            req.getDescription(false)
-        );
+        ApiResponse<Object> response = ApiResponse.error(ex.getMessage());
 
-        return new ResponseEntity<>(err, HttpStatus.BAD_REQUEST);
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
     }
-    	
+    
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiResponse<Object>> handleGeneralException(Exception ex){
+    	ApiResponse<Object> response = ApiResponse.error("An unexpected error occured: " + ex.getMessage());
+    	return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+    }
     
 }
